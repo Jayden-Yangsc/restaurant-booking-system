@@ -1,4 +1,23 @@
-echo node_modules/ > .gitignore
-echo .env >> .gitignore
-echo dist/ >> .gitignore
-echo build/ >> .gitignore
+# echo node_modules/ > .gitignore
+# echo .env >> .gitignore
+# echo dist/ >> .gitignore
+# echo build/ >> .gitignore
+
+# dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# environment
+.env
+server/.env
+
+# build
+dist/
+build/
+
+# logs
+*.log
+
+# IDE
+.vscode/
