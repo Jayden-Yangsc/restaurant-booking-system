@@ -1,5 +1,7 @@
 # Restaurant Booking System
 
+[![CI](https://github.com/Jayden-Yangsc/restaurant-booking-system/actions/workflows/ci.yml/badge.svg)](https://github.com/Jayden-Yangsc/restaurant-booking-system/actions/workflows/ci.yml)
+
 A full-stack restaurant reservation platform built with **React, Node.js,
 Express and MySQL**. The application supports customer accounts, restaurant
 browsing, booking management and a separate administrator workflow for managing
@@ -53,6 +55,7 @@ restaurant-booking-system/
 │       ├── api/             # Axios configuration and JWT interceptor
 │       ├── components/      # Shared UI and route protection
 │       └── pages/           # Customer and administrator pages
+├── .github/workflows/       # Continuous integration
 ├── docs/
 │   └── database.md          # Database design and relationships
 ├── server/                  # Node.js + Express backend
@@ -62,6 +65,8 @@ restaurant-booking-system/
 │   │   └── seed.sql         # Optional fictional sample restaurants
 │   ├── middleware/          # Authentication and admin authorisation
 │   ├── routes/              # Auth, restaurant, booking and admin APIs
+│   ├── tests/               # Node.js unit tests
+│   ├── utils/               # Validation and booking rules
 │   ├── .env.example         # Environment variable template
 │   ├── app.js
 │   └── server.js
@@ -241,12 +246,36 @@ See [`docs/database.md`](docs/database.md) for the full field list,
 relationships and integrity rules. The executable definition is in
 [`server/database/schema.sql`](server/database/schema.sql).
 
+## Testing and Continuous Integration
+
+Backend unit tests use the built-in Node.js test runner and cover input
+validation, opening-hours rules, future-booking checks and booking status
+transitions:
+
+```bash
+cd server
+npm test
+```
+
+Frontend checks:
+
+```bash
+cd client
+npm run lint
+npm run build
+```
+
+GitHub Actions runs on every push to `main` and on pull requests. It runs the
+backend tests, lints and builds the frontend, and applies the MySQL schema and
+seed scripts twice against MySQL 8.4 to verify that database setup is repeatable
+without duplicating the sample restaurants.
+
 ## Future Improvements
 
 - Add table-level allocation instead of whole-restaurant capacity
 - Add login rate limiting and security headers
-- Add automated backend and frontend tests
-- Add GitHub Actions for linting, testing and building
+- Add API integration tests against a disposable MySQL database
+- Add frontend component tests
 - Containerise the application with Docker
 - Deploy the frontend, API and database for a public live demo
 - Add email booking confirmations and calendar availability

@@ -53,7 +53,7 @@ function Booking() {
         try {
 
 
-            const response = await api.post(
+            await api.post(
                 "/bookings",
                 {
 
