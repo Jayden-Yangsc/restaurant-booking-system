@@ -129,7 +129,7 @@ function Booking() {
                             name="booking_date"
                             value={formData.booking_date}
                             onChange={handleChange}
-                            min={new Date().toISOString().split("T")[0]}
+                            min={new Date().toLocaleDateString("en-CA")}
                             required
                         />
 
@@ -226,6 +226,7 @@ function Booking() {
                             onChange={handleChange}
 
                             placeholder="Window seat, birthday, etc."
+                            maxLength="1000"
 
                         />
 
@@ -245,6 +246,11 @@ function Booking() {
                         Confirm Booking
 
                     </button>
+
+                    <p className="text-muted small mt-3 mb-0">
+                        Each booking is allocated a two-hour seating. Availability
+                        is checked against the restaurant capacity when you submit.
+                    </p>
 
 
 

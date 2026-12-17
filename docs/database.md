@@ -71,3 +71,10 @@ users (1) ─────< bookings >───── (1) restaurants
   them (`ON DELETE RESTRICT`), which preserves booking history.
 - Restaurant capacity and booking party size must be positive.
 - Indexes support lookups by user and by restaurant/date/status.
+
+## Application-level booking rules
+
+The API allocates two hours per booking, counts pending and confirmed bookings
+towards restaurant capacity, rejects duplicate active bookings for the same
+customer/restaurant/time, and performs the capacity check and insert inside a
+transaction while locking the restaurant row.

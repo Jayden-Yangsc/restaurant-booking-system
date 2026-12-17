@@ -130,6 +130,7 @@ JWT_EXPIRE=7d
 
 PORT=5000
 CLIENT_ORIGIN=http://localhost:5173
+BOOKING_TIMEZONE=Australia/Adelaide
 ```
 
 The API runs at <http://localhost:5000>. Opening that address should return
@@ -209,6 +210,25 @@ Protected requests must include the JWT returned by the login endpoint:
 Authorization: Bearer <token>
 ```
 
+## Booking Rules
+
+- Each booking is allocated a **two-hour seating**.
+- Bookings must be in the future in the configured `BOOKING_TIMEZONE`
+  (defaults to `Australia/Adelaide`).
+- Party size must be between 1 and 20 and cannot exceed restaurant capacity.
+- When opening hours are published, the full two-hour seating must fit within
+  those hours. Overnight hours such as `17:00`-`01:00` are supported.
+- Pending and confirmed bookings count towards capacity. Overlapping bookings
+  cannot exceed the restaurant's total capacity.
+- A customer cannot create two active bookings for the same restaurant, date
+  and time.
+- Capacity checks and booking creation run in a database transaction, with the
+  restaurant row locked to prevent concurrent requests from overbooking.
+- Customers can cancel only their own future pending or confirmed bookings.
+- Booking statuses follow controlled transitions:
+  `pending -> confirmed -> completed`, with cancellation available from
+  `pending` or `confirmed`. Cancelled and completed bookings are final.
+
 ## Database Design
 
 The database contains three core tables:
@@ -223,7 +243,7 @@ relationships and integrity rules. The executable definition is in
 
 ## Future Improvements
 
-- Validate booking availability against restaurant capacity and opening hours
+- Add table-level allocation instead of whole-restaurant capacity
 - Add login rate limiting and security headers
 - Add automated backend and frontend tests
 - Add GitHub Actions for linting, testing and building
