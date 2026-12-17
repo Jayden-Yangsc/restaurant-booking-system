@@ -1,217 +1,151 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 
 const db = require('../config/db');
-const jwt = require('jsonwebtoken');
+const {
+  isNonEmptyString,
+  isValidEmail,
+  optionalString,
+} = require('../utils/validation');
 
 const router = express.Router();
 
-// Register API
 router.post('/register', async (req, res) => {
-    
-    const {
-        first_name,
-        last_name,
-        email,
-        password,
-        phone
-    } = req.body;
+  const { first_name, last_name, email, password, phone } = req.body || {};
+  const normalisedEmail =
+    typeof email === 'string' ? email.trim().toLowerCase() : '';
+  const normalisedPhone = optionalString(phone, 30);
 
-    if (!first_name || !last_name || !email || !password) {
+  if (
+    !isNonEmptyString(first_name, 100) ||
+    !isNonEmptyString(last_name, 100) ||
+    !isValidEmail(normalisedEmail) ||
+    typeof password !== 'string' ||
+    password.length < 8 ||
+    password.length > 72 ||
+    normalisedPhone === undefined
+  ) {
+    return res.status(400).json({
+      message:
+        'Valid first name, last name, email and a password of 8-72 characters are required',
+    });
+  }
 
-        return res.status(400).json({
-            message: "First name, last name, email and password are required"
+  try {
+    const passwordHash = await bcrypt.hash(password, 10);
+    const sql = `
+      INSERT INTO users
+        (first_name, last_name, email, password_hash, phone)
+      VALUES (?, ?, ?, ?, ?)
+    `;
+
+    db.query(
+      sql,
+      [
+        first_name.trim(),
+        last_name.trim(),
+        normalisedEmail,
+        passwordHash,
+        normalisedPhone,
+      ],
+      (error, result) => {
+        if (error) {
+          if (error.code === 'ER_DUP_ENTRY') {
+            return res
+              .status(409)
+              .json({ message: 'An account with this email already exists' });
+          }
+
+          console.error(error);
+          return res.status(500).json({ message: 'Database error' });
+        }
+
+        return res.status(201).json({
+          message: 'Register successful',
+          user: {
+            id: result.insertId,
+            first_name: first_name.trim(),
+            last_name: last_name.trim(),
+            email: normalisedEmail,
+            phone: normalisedPhone,
+          },
         });
-
-    }
-
-    try {
-
-        // Encrypt password
-        const password_hash = await bcrypt.hash(password, 10);
-
-
-        // Insert user into database
-        const sql = `
-            INSERT INTO users
-            (first_name, last_name, email, password_hash, phone)
-            VALUES (?, ?, ?, ?, ?)
-        `;
-
-
-        db.query(
-            sql,
-            [
-                first_name,
-                last_name,
-                email,
-                password_hash,
-                phone || null
-            ],
-            (err, result) => {
-
-                if (err) {
-
-                    console.log(err);
-
-                    return res.status(500).json({
-                        message: "Database error"
-                    });
-
-                }
-
-
-                res.status(201).json({
-
-                    message: "Register successful",
-
-                    user:{
-                        id: result.insertId,
-                        first_name,
-                        last_name,
-                        email,
-                        phone
-                    }
-
-                });
-
-
-            }
-        );
-
-
-    } catch(error){
-
-        res.status(500).json({
-            message:"Server error"
-        });
-
-    }
-
-
+      }
+    );
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: 'Server error' });
+  }
 });
 
-// Login API
-router.post('/login', async (req, res) => {
+router.post('/login', (req, res) => {
+  const { email, password } = req.body || {};
+  const normalisedEmail =
+    typeof email === 'string' ? email.trim().toLowerCase() : '';
 
-    const {
-        email,
-        password
-    } = req.body;
+  if (!isValidEmail(normalisedEmail) || typeof password !== 'string' || !password) {
+    return res
+      .status(400)
+      .json({ message: 'Valid email and password are required' });
+  }
 
+  if (!process.env.JWT_SECRET) {
+    console.error('JWT_SECRET is not configured');
+    return res.status(500).json({ message: 'Server error' });
+  }
 
-    // Check input
-    if (!email || !password) {
+  const sql = `
+    SELECT id, first_name, last_name, email, password_hash, role
+    FROM users
+    WHERE email = ?
+  `;
 
-        return res.status(400).json({
-            message: "Email and password are required"
-        });
-
+  db.query(sql, [normalisedEmail], async (error, results) => {
+    if (error) {
+      console.error(error);
+      return res.status(500).json({ message: 'Database error' });
     }
 
+    if (results.length === 0) {
+      return res
+        .status(401)
+        .json({ message: 'Invalid email or password' });
+    }
+
+    const user = results[0];
 
     try {
+      const isMatch = await bcrypt.compare(password, user.password_hash);
 
-        // Find user by email
-        const sql = `
-            SELECT * FROM users 
-            WHERE email = ?
-        `;
+      if (!isMatch) {
+        return res
+          .status(401)
+          .json({ message: 'Invalid email or password' });
+      }
 
+      const token = jwt.sign(
+        { id: user.id, email: user.email, role: user.role },
+        process.env.JWT_SECRET,
+        { expiresIn: process.env.JWT_EXPIRE || '7d' }
+      );
 
-        db.query(sql, [email], async (err, results) => {
-
-
-            if (err) {
-
-                console.log(err);
-
-                return res.status(500).json({
-                    message:"Database error"
-                });
-
-            }
-
-
-            // User not found
-            if (results.length === 0) {
-
-                return res.status(401).json({
-                    message:"Invalid email or password"
-                });
-
-            }
-
-
-            const user = results[0];
-
-
-            // Compare password
-            const isMatch = await bcrypt.compare(
-                password,
-                user.password_hash
-            );
-
-
-            if (!isMatch) {
-
-                return res.status(401).json({
-                    message:"Invalid email or password"
-                });
-
-            }
-
-
-            // Create JWT token
-            const token = jwt.sign(
-
-                {
-                    id:user.id,
-                    email:user.email,
-                    role:user.role
-                },
-
-                process.env.JWT_SECRET,
-
-                {
-                    expiresIn: process.env.JWT_EXPIRE
-                }
-
-            );
-
-
-            res.json({
-
-                message:"Login successful",
-
-                token,
-
-                user:{
-                    id:user.id,
-                    first_name:user.first_name,
-                    last_name:user.last_name,
-                    email:user.email,
-                    role:user.role
-                }
-
-            });
-
-
-        });
-
-
-    } catch(error) {
-
-        console.log(error);
-
-        res.status(500).json({
-            message:"Server error"
-        });
-
+      return res.json({
+        message: 'Login successful',
+        token,
+        user: {
+          id: user.id,
+          first_name: user.first_name,
+          last_name: user.last_name,
+          email: user.email,
+          role: user.role,
+        },
+      });
+    } catch (compareError) {
+      console.error(compareError);
+      return res.status(500).json({ message: 'Server error' });
     }
-
-
+  });
 });
-
 
 module.exports = router;

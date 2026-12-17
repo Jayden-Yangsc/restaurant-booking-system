@@ -30,6 +30,9 @@ restaurants and reservations.
 - SQL statements use parameterised queries
 - Database constraints enforce unique emails, valid booking references and
   positive capacity/party-size values
+- API inputs are validated before database queries
+- CORS only allows the configured frontend origin
+- Request bodies are size-limited and internal errors are not exposed to clients
 
 ## Tech Stack
 
@@ -126,6 +129,7 @@ JWT_SECRET=replace_with_a_long_random_secret
 JWT_EXPIRE=7d
 
 PORT=5000
+CLIENT_ORIGIN=http://localhost:5173
 ```
 
 The API runs at <http://localhost:5000>. Opening that address should return
@@ -141,7 +145,9 @@ npm install
 npm run dev
 ```
 
-The frontend runs at <http://localhost:5173>.
+The frontend runs at <http://localhost:5173>. To point it at a different API
+address, copy `client/.env.example` to `client/.env` and update
+`VITE_API_BASE_URL`.
 
 ## Creating an Administrator Account
 
@@ -218,7 +224,7 @@ relationships and integrity rules. The executable definition is in
 ## Future Improvements
 
 - Validate booking availability against restaurant capacity and opening hours
-- Add request validation and centralised API error handling
+- Add login rate limiting and security headers
 - Add automated backend and frontend tests
 - Add GitHub Actions for linting, testing and building
 - Containerise the application with Docker

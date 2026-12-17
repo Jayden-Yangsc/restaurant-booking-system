@@ -33,7 +33,6 @@ function Login(){
             );
 
 
-            console.log(response.data);
 
 
 
@@ -68,7 +67,7 @@ function Login(){
         catch(error){
 
 
-            console.log(error);
+            console.error(error);
 
 
             alert(

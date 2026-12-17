@@ -75,7 +75,6 @@ function Booking() {
             );
 
 
-            console.log(response.data);
 
 
             alert("Booking successful");
@@ -87,7 +86,7 @@ function Booking() {
         }
         catch(error){
 
-            console.log(error.response);
+            console.error(error);
 
             alert(
                 error.response?.data?.message ||

@@ -1,14 +1,14 @@
 {
-  "name": "server",
+  "name": "restaurant-booking-server",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Express and MySQL API for the Restaurant Booking System",
+  "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js"
   },
   "keywords": [],
-  "author": "",
+  "author": "Shuaichen Yang",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
