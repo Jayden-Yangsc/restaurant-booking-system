@@ -1,325 +1,232 @@
 # Restaurant Booking System
 
-A full-stack restaurant booking system built with React, Node.js, Express.js and MySQL.
-
-This project provides a complete restaurant reservation platform with user authentication, restaurant management, booking management and an admin dashboard.
-
----
+A full-stack restaurant reservation platform built with **React, Node.js,
+Express and MySQL**. The application supports customer accounts, restaurant
+browsing, booking management and a separate administrator workflow for managing
+restaurants and reservations.
 
 ## Features
 
-### User Features
-- User registration and login
-- JWT-based authentication
-- Browse available restaurants
-- View restaurant details
-- Create restaurant bookings
+### Customer
+
+- Register and sign in with JWT-based authentication
+- Browse restaurants and view restaurant details
+- Create a booking with date, time, party size and special requests
 - View personal booking history
-- Cancel bookings
+- Cancel an existing booking
 
-### Admin Features
-- Admin dashboard
-- Restaurant management
-- Add new restaurants
-- Edit restaurant information
-- Delete restaurants
-- Manage restaurant data
+### Administrator
 
----
+- View dashboard statistics for users, restaurants and bookings
+- Create, update and delete restaurants
+- View all customer bookings
+- Update booking status: `pending`, `confirmed`, `cancelled` or `completed`
+
+### Security and data handling
+
+- Passwords are hashed with bcrypt before storage
+- Protected API routes verify JWTs
+- Administrator routes enforce role-based access control
+- SQL statements use parameterised queries
+- Database constraints enforce unique emails, valid booking references and
+  positive capacity/party-size values
 
 ## Tech Stack
 
-### Frontend
-
-- React
-- Vite
-- React Router
-- Bootstrap
-- Axios
-
-### Backend
-
-- Node.js
-- Express.js
-- JWT Authentication
-- bcrypt.js
-- RESTful API
-
-### Database
-
-- MySQL
-
-### Development Tools
-
-- Visual Studio Code
-- Postman
-- MySQL Workbench
-- Git & GitHub
-
----
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React, Vite, React Router, Bootstrap, Axios |
+| Backend | Node.js, Express, JWT, bcryptjs, dotenv, CORS |
+| Database | MySQL 8, mysql2 |
+| Tools | Git, GitHub, Postman, MySQL Workbench |
 
 ## Project Structure
 
 ```text
-restaurant-booking-system
-│
-├── client
-│   ├── React frontend
-│   ├── Components
-│   ├── Pages
-│   └── Assets
-│
-├── server
-│   ├── Express backend
-│   ├── API routes
-│   ├── Database connection
-│   └── Authentication middleware
-│
+restaurant-booking-system/
+├── client/                  # React + Vite frontend
+│   ├── public/
+│   └── src/
+│       ├── api/             # Axios configuration and JWT interceptor
+│       ├── components/      # Shared UI and route protection
+│       └── pages/           # Customer and administrator pages
+├── docs/
+│   └── database.md          # Database design and relationships
+├── server/                  # Node.js + Express backend
+│   ├── config/              # MySQL connection
+│   ├── database/
+│   │   ├── schema.sql       # Database and table creation script
+│   │   └── seed.sql         # Optional fictional sample restaurants
+│   ├── middleware/          # Authentication and admin authorisation
+│   ├── routes/              # Auth, restaurant, booking and admin APIs
+│   ├── .env.example         # Environment variable template
+│   ├── app.js
+│   └── server.js
 └── README.md
-
-## Database Design
-
-The system uses MySQL with three main tables:
-
-### Users
-
-Stores user account information.
-
-Fields include:
-
-- id
-- first_name
-- last_name
-- email
-- password_hash
-- phone
-- role
-- created_at
-
----
-
-### Restaurants
-
-Stores restaurant information.
-
-Fields include:
-
-- id
-- name
-- description
-- address
-- phone
-- website
-- image_url
-- opening_time
-- closing_time
-- capacity
-
----
-
-### Bookings
-
-Stores reservation information.
-
-Fields include:
-
-- id
-- user_id
-- restaurant_id
-- booking_date
-- booking_time
-- number_of_people
-- status
-- special_request
-- created_at
-
----
-
-## API Endpoints
-
-### Authentication
-
-Register user:
-
-```http
-POST /api/auth/register
 ```
 
-Login user:
+## Getting Started
 
-```http
-POST /api/auth/login
-```
+### Prerequisites
 
----
+- Node.js 20.19+ or 22.12+
+- npm
+- MySQL 8.0+
 
-### Restaurants
-
-Get all restaurants:
-
-```http
-GET /api/restaurants
-```
-
-Create restaurant:
-
-```http
-POST /api/restaurants
-```
-
-Update restaurant:
-
-```http
-PUT /api/restaurants/:id
-```
-
-Delete restaurant:
-
-```http
-DELETE /api/restaurants/:id
-```
-
----
-
-### Bookings
-
-Create booking:
-
-```http
-POST /api/bookings
-```
-
-Get user bookings:
-
-```http
-GET /api/bookings/my
-```
-
-Cancel booking:
-
-```http
-PUT /api/bookings/:id/cancel
-```
-
----
-
-## Installation
-
-### 1. Clone Repository
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/your-username/restaurant-booking-system.git
+git clone https://github.com/Jayden-Yangsc/restaurant-booking-system.git
+cd restaurant-booking-system
 ```
 
----
+### 2. Create the database
 
-# Backend Setup
+Run the schema script from the repository root:
 
-Go to server folder:
+```bash
+mysql -u root -p < server/database/schema.sql
+```
+
+Optional: add three fictional sample restaurants for local development:
+
+```bash
+mysql -u root -p < server/database/seed.sql
+```
+
+The schema script creates the `restaurant_booking_system` database if it does
+not already exist. It does not drop existing tables or data.
+
+### 3. Configure and start the backend
 
 ```bash
 cd server
-```
-
-Install dependencies:
-
-```bash
+cp .env.example .env
 npm install
+npm run dev
 ```
 
-Create environment file:
+On Windows PowerShell, copy the environment template with:
 
-```
-.env
+```powershell
+Copy-Item .env.example .env
 ```
 
-Example:
+Update `server/.env` with your local MySQL credentials and a long random JWT
+secret:
 
 ```env
 DB_HOST=localhost
+DB_PORT=3306
 DB_USER=root
-DB_PASSWORD=your_password
+DB_PASSWORD=your_mysql_password
 DB_NAME=restaurant_booking_system
-JWT_SECRET=your_secret_key
+
+JWT_SECRET=replace_with_a_long_random_secret
+JWT_EXPIRE=7d
+
 PORT=5000
 ```
 
-Start backend server:
+The API runs at <http://localhost:5000>. Opening that address should return
+`Restaurant Booking API is running`.
 
-```bash
-npm run dev
-```
+### 4. Start the frontend
 
-Backend runs on:
-
-```
-http://localhost:5000
-```
-
----
-
-# Frontend Setup
-
-Go to client folder:
+Open a second terminal from the repository root:
 
 ```bash
 cd client
-```
-
-Install dependencies:
-
-```bash
 npm install
-```
-
-Start React application:
-
-```bash
 npm run dev
 ```
 
-Frontend runs on:
+The frontend runs at <http://localhost:5173>.
 
-```
-http://localhost:5173
-```
+## Creating an Administrator Account
 
----
+No administrator password is included in the seed data. To create an admin:
 
-## Screenshots
+1. Register a normal account through the application.
+2. Promote that account in MySQL:
 
-Add screenshots of the application here.
+```sql
+USE restaurant_booking_system;
 
-Example:
-
-```
-screenshots
-│
-├── home.png
-├── login.png
-├── restaurant.png
-└── dashboard.png
+UPDATE users
+SET role = 'admin'
+WHERE email = 'your-email@example.com';
 ```
 
----
+3. Sign out and sign in again so the new JWT contains the admin role.
+
+## API Overview
+
+All endpoints below are relative to `http://localhost:5000`.
+
+### Authentication
+
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `POST` | `/api/auth/register` | Public | Register a customer account |
+| `POST` | `/api/auth/login` | Public | Sign in and receive a JWT |
+
+### Restaurants
+
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/restaurants` | Public | List restaurants |
+| `GET` | `/api/restaurants/:id` | Public | Get one restaurant |
+| `POST` | `/api/restaurants` | Admin | Create a restaurant |
+| `PUT` | `/api/restaurants/:id` | Admin | Update a restaurant |
+| `DELETE` | `/api/restaurants/:id` | Admin | Delete a restaurant |
+
+### Bookings
+
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `POST` | `/api/bookings` | User | Create a booking |
+| `GET` | `/api/bookings/my` | User | List the current user's bookings |
+| `DELETE` | `/api/bookings/:id` | User | Cancel one of the current user's bookings |
+| `GET` | `/api/bookings` | Admin | List all bookings |
+| `PUT` | `/api/bookings/:id/status` | Admin | Update a booking status |
+
+### Administration
+
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/admin/stats` | Admin | Get user, restaurant and booking totals |
+
+Protected requests must include the JWT returned by the login endpoint:
+
+```http
+Authorization: Bearer <token>
+```
+
+## Database Design
+
+The database contains three core tables:
+
+- `users` — customer and administrator accounts
+- `restaurants` — restaurant profile, opening hours and capacity
+- `bookings` — reservations linking one user to one restaurant
+
+See [`docs/database.md`](docs/database.md) for the full field list,
+relationships and integrity rules. The executable definition is in
+[`server/database/schema.sql`](server/database/schema.sql).
 
 ## Future Improvements
 
-Possible future improvements:
-
-- Online payment integration
-- Email booking confirmation
-- Restaurant availability calendar
-- Advanced search and filtering
-- Cloud deployment
-- Docker containerisation
-
----
+- Validate booking availability against restaurant capacity and opening hours
+- Add request validation and centralised API error handling
+- Add automated backend and frontend tests
+- Add GitHub Actions for linting, testing and building
+- Containerise the application with Docker
+- Deploy the frontend, API and database for a public live demo
+- Add email booking confirmations and calendar availability
 
 ## Author
 
-Shuaichen Yang
+**Shuaichen Yang**
 
-Master of Information Technology (Cyber Security)
-
-Australia
+Master of Information Technology (Cyber Security), Australia
